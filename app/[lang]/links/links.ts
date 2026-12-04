@@ -2,6 +2,7 @@
 // href can be anything: an external URL, a page on this site ("/blog"), mailto:, etc.
 // image is optional (a path in public/); without it the card gets an ASCII cover.
 
+import { getDict, type Locale } from "../../dictionary";
 import { FaInstagram, FaLinkedin, FaWhatsapp } from "react-icons/fa6";
 
 export type Card = {
@@ -24,33 +25,39 @@ export const socials = [
 
 // clawd: which canonical animation sits next to the heading (public/clawd/<name>/clawd-<name>.webp).
 // video: a YouTube video id, embedded above the cards.
-export const sections: {
+type Section = {
   title: string;
   subtitle?: string;
   clawd?: "pesas" | "confeti" | "saltando";
   video?: string;
   cards: Card[];
-}[] = [
-  {
-    title: "Conoce Claude",
-    clawd: "confeti",
-    video: "0vZ_UVLhSQQ",
-    cards: [],
-  },
-  {
-    title: "Talleres y cursos",
-    clawd: "pesas",
-    cards: [{ title: "Próximamente", description: "Estamos preparando los siguientes talleres." }],
-  },
-  {
-    title: "Blog",
-    cards: [
-      {
-        eyebrow: "Blog",
-        title: "Ganadores del Hackathon Claude",
-        image: "/images/hackathon/portada.webp",
-        href: "/blog/ganadores-hackathon-oct-24",
-      },
-    ],
-  },
-];
+};
+
+export const getSections = (lang: Locale): Section[] => {
+  const t = getDict(lang);
+  const post = t.blog.posts["ganadores-hackathon-oct-24"];
+  return [
+    {
+      title: t.links.meet,
+      clawd: "confeti",
+      video: "0vZ_UVLhSQQ",
+      cards: [],
+    },
+    {
+      title: t.links.workshops,
+      clawd: "pesas",
+      cards: [{ title: t.links.soon, description: t.links.soonBody }],
+    },
+    {
+      title: t.blog.title,
+      cards: [
+        {
+          eyebrow: t.blog.title,
+          title: post.title,
+          image: "/images/hackathon/portada.webp",
+          href: `/${lang}/blog/ganadores-hackathon-oct-24`,
+        },
+      ],
+    },
+  ];
+};

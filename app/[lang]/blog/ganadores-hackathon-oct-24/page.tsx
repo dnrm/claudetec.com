@@ -1,25 +1,35 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { openGraph } from "../../seo";
+import { notFound } from "next/navigation";
+import { getDict, hasLocale } from "../../../dictionary";
+import { alternates, openGraph } from "../../../seo";
 import { posts } from "../posts";
 
-const post = posts.find((p) => p.slug === "ganadores-hackathon-oct-24")!;
-const url = `/blog/${post.slug}`;
+const slug = "ganadores-hackathon-oct-24";
+const post = posts.find((p) => p.slug === slug)!;
 
-export const metadata: Metadata = {
-  title: post.title,
-  description: post.description,
-  alternates: { canonical: url },
-  openGraph: {
-    ...openGraph,
-    type: "article",
-    title: post.title,
-    description: post.description,
-    url,
-    images: [{ url: post.image, alt: "Hackathon Claude de ClaudeTec" }],
-  },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/blog/ganadores-hackathon-oct-24">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const t = getDict(lang).blog;
+  const { title, description } = t.posts[slug];
+  return {
+    title,
+    description,
+    alternates: alternates(lang, `/blog/${slug}`),
+    openGraph: {
+      ...openGraph(lang),
+      type: "article",
+      title,
+      description,
+      url: `/${lang}/blog/${slug}`,
+      images: [{ url: post.image, alt: t.hackathon.ogAlt }],
+    },
+  };
+}
 
 // Project names, summaries and members are optional: fill them in when confirmed.
 const podium: {
@@ -35,7 +45,6 @@ const podium: {
   { place: 3, team: "Ingenium", image: "/images/hackathon/tercer-lugar.webp" },
 ];
 
-const label = { 1: "1.er lugar", 2: "2.º lugar", 3: "3.er lugar" };
 // Desktop podium reads 2 · 1 · 3, with first place raised; mobile stacks 1 · 2 · 3.
 const layout = {
   1: "md:order-2 md:-translate-y-8",
@@ -43,21 +52,29 @@ const layout = {
   3: "md:order-3",
 };
 
-export default function Page() {
+export default async function Page({
+  params,
+}: PageProps<"/[lang]/blog/ganadores-hackathon-oct-24">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const { blog } = getDict(lang);
+  const t = blog.hackathon;
+  const label = t.places;
+  const title = blog.posts[slug].title;
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 pb-24">
       <article>
         <header className="pt-12 md:pt-20">
-          <Link href="/blog" className="font-sans text-sm font-medium text-accent-ink underline-offset-4 hover:underline">
-            ← Blog
+          <Link href={`/${lang}/blog`} className="font-sans text-sm font-medium text-accent-ink underline-offset-4 hover:underline">
+            {blog.back}
           </Link>
-          <h1 className="mt-4 text-4xl md:text-5xl">{post.title}</h1>
+          <h1 className="mt-4 text-4xl md:text-5xl">{title}</h1>
           <p className="mt-4 max-w-prose text-lg text-foreground/70">
-            Gracias a todos los equipos que participaron. Estos son los tres proyectos que se llevaron el podio.
+            {t.intro}
           </p>
           <Image
             src={post.image}
-            alt="Equipo organizador del Hackathon Claude frente a la pantalla del evento"
+            alt={t.coverAlt}
             width={2000}
             height={1333}
             priority
@@ -68,7 +85,7 @@ export default function Page() {
 
         <section aria-labelledby="podio" className="mt-20">
           <h2 id="podio" className="flex items-end gap-3 text-2xl md:text-3xl">
-            Podio
+            {t.podium}
             {/* eslint-disable-next-line @next/next/no-img-element -- decorative animated webp */}
             <img src="/clawd/confeti/clawd-confeti.webp" alt="" aria-hidden="true" width={50} height={45} loading="lazy" />
           </h2>

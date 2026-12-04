@@ -1,15 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getMembers, study } from "./members";
+import { getDict, type Locale } from "../../dictionary";
+import { getMembers, roleOf, study } from "./members";
 
 // Team photo + member cards, shared by the home section and /mesa.
 // Order and copy live in content/mesa/*.md (from the public/mesa-directiva/ slides).
-export default function Board() {
+export default function Board({ lang }: { lang: Locale }) {
   return (
     <>
       <Image
         src="/images/team.webp"
-        alt="Mesa directiva de ClaudeTec, gestión 2026–2027"
+        alt={getDict(lang).mesa.teamAlt}
         width={2000}
         height={889}
         sizes="(min-width: 1024px) 976px, 100vw"
@@ -34,14 +35,14 @@ export default function Board() {
               <h3 className="text-lg">
                 {/* after: stretches the link over the whole card */}
                 <Link
-                  href={`/mesa/${m.slug}`}
+                  href={`/${lang}/mesa/${m.slug}`}
                   className="underline-offset-4 after:absolute after:inset-0 group-hover:underline"
                 >
                   {m.name}
                 </Link>
               </h3>
-              <p className="font-sans font-medium text-accent-ink">{m.role}</p>
-              <p className="mt-1 text-sm text-foreground/60">{study(m)}</p>
+              <p className="font-sans font-medium text-accent-ink">{roleOf(m, lang)}</p>
+              <p className="mt-1 text-sm text-foreground/60">{study(m, lang)}</p>
               <p className="mt-4 text-foreground/80">{m.bio[0]}</p>
             </div>
           </li>

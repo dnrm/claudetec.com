@@ -1,10 +1,10 @@
 "use client";
 
 import { MotionConfig, motion, useReducedMotion, type Variants } from "motion/react";
+import type { Dict } from "../dictionary";
 import AsciiMountain from "./ascii-mountain";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const TAGLINE = "Comunidad estudiantil de IA · Tec de Monterrey, campus Monterrey";
 
 const container: Variants = {
   hidden: {},
@@ -23,8 +23,9 @@ const word: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease } },
 };
 
-export default function Hero() {
+export default function Hero({ t }: { t: Pick<Dict, "hero" | "newTab"> }) {
   const reduce = useReducedMotion();
+  const TAGLINE = t.hero.tagline;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -75,8 +76,8 @@ export default function Hero() {
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-4 font-sans text-lg font-medium text-background shadow-[0_8px_24px_-8px_rgb(21_21_20/0.5)] transition-colors hover:bg-accent hover:text-foreground"
             >
-              Únete a la comunidad
-              <span className="sr-only"> en WhatsApp (se abre en otra pestaña)</span>
+              {t.hero.join}
+              <span className="sr-only">{t.hero.joinOn}{t.newTab}</span>
             </motion.a>
             {/* Secondary: a text link, so it never competes with the filled button */}
             <a
@@ -86,9 +87,9 @@ export default function Hero() {
               className="group inline-flex items-center gap-1.5 py-3 font-sans font-medium text-foreground/80 transition-colors hover:text-foreground"
             >
               <span className="underline decoration-foreground/30 underline-offset-[6px] transition-colors group-hover:decoration-foreground">
-                Síguenos en Instagram
+                {t.hero.follow}
               </span>
-              <span className="sr-only"> (se abre en otra pestaña)</span>
+              <span className="sr-only">{t.newTab}</span>
             </a>
           </motion.div>
         </motion.div>

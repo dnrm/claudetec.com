@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { notFound } from "next/navigation";
+import { getDict, hasLocale } from "../../dictionary";
+import { alternates, openGraph } from "../../seo";
 import ScrambleText from "../scramble-text";
-import { openGraph } from "../seo";
-import { sections, socials, type Card } from "./links";
+import { getSections, socials, type Card } from "./links";
 
-const description = "Redes, videos y todo lo de ClaudeTec en un solo lugar.";
-
-export const metadata: Metadata = {
-  title: "Links",
-  description,
-  alternates: { canonical: "/links" },
-  openGraph: { ...openGraph, title: "Links", description, url: "/links" },
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/links">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const { title, description } = getDict(lang).links;
+  return {
+    title,
+    description,
+    alternates: alternates(lang, "/links"),
+    openGraph: { ...openGraph(lang), title, description, url: `/${lang}/links` },
+  };
+}
 
 const external = (href: string) =>
   /^https?:/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
@@ -19,7 +24,7 @@ const external = (href: string) =>
 // Staggered entrance; .links-rise only animates when motion is allowed (globals.css).
 const rise = (n: number) => ({ animationDelay: `${n * 70}ms` });
 
-function LinkCard({ card, i }: { card: Card; i: number }) {
+function LinkCard({ card, i, newTab }: { card: Card; i: number; newTab: string }) {
   const Tag = card.href ? "a" : "div";
   return (
     <Tag
@@ -55,12 +60,17 @@ function LinkCard({ card, i }: { card: Card; i: number }) {
           </p>
         )}
       </div>
-      {card.href && /^https?:/.test(card.href) && <span className="sr-only"> (se abre en otra pestaña)</span>}
+      {card.href && /^https?:/.test(card.href) && <span className="sr-only">{newTab}</span>}
     </Tag>
   );
 }
 
-export default function Page() {
+export default async function Page({ params }: PageProps<"/[lang]/links">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = getDict(lang);
+  const { description } = t.links;
+  const sections = getSections(lang);
   return (
     <main className="mx-auto w-full max-w-xl flex-1 overflow-x-clip px-6 pt-10 pb-8">
       <div className="text-center">
@@ -78,7 +88,7 @@ export default function Page() {
               <a
                 href={s.href}
                 {...external(s.href)}
-                aria-label={`${s.label} (se abre en otra pestaña)`}
+                aria-label={`${s.label}${t.newTab}`}
                 className="inline-flex size-12 items-center justify-center rounded-full border border-foreground/20 transition-colors hover:bg-foreground hover:text-background"
               >
                 <s.icon aria-hidden="true" className="size-5" />
@@ -116,7 +126,7 @@ export default function Page() {
           {/* Swipeable row on mobile, bleeds to the screen edge */}
           {sec.cards.length > 0 && <div style={rise(5 + n * 2)} className="links-rise -mx-6 mt-5 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2">
             {sec.cards.map((c, i) => (
-              <LinkCard key={c.title} card={c} i={i} />
+              <LinkCard key={c.title} card={c} i={i} newTab={t.newTab} />
             ))}
           </div>}
         </section>

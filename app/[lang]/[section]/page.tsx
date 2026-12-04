@@ -1,37 +1,40 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getDict, hasLocale } from "../../dictionary";
+import { alternates, openGraph } from "../../seo";
 import ScrambleText from "../scramble-text";
-import { openGraph } from "../seo";
-import { JoinCta, pages } from "../site";
+import { JoinCta } from "../site";
 
-// One page per nav section (/quienes-somos, /que-hacemos, /eventos); copy lives in site.tsx.
+// One page per nav section (/quienes-somos, /que-hacemos, /eventos); copy lives in dictionary.ts.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return pages.map((s) => ({ section: s.slug }));
+  return getDict("es").pages.map((s) => ({ section: s.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ section: string }>;
+  params: Promise<{ lang: string; section: string }>;
 }): Promise<Metadata> {
-  const { section } = await params;
-  const s = pages.find((p) => p.slug === section);
+  const { lang, section } = await params;
+  if (!hasLocale(lang)) return {};
+  const s = getDict(lang).pages.find((p) => p.slug === section);
   if (!s) return {};
-  const url = `/${s.slug}`;
   return {
     title: s.title,
     description: s.body,
-    alternates: { canonical: url },
-    openGraph: { ...openGraph, title: s.title, description: s.body, url },
+    alternates: alternates(lang, `/${s.slug}`),
+    openGraph: { ...openGraph(lang), title: s.title, description: s.body, url: `/${lang}/${s.slug}` },
   };
 }
 
-export default async function Page({ params }: { params: Promise<{ section: string }> }) {
-  const slug = (await params).section;
-  const i = pages.findIndex((p) => p.slug === slug);
+export default async function Page({ params }: { params: Promise<{ lang: string; section: string }> }) {
+  const { lang, section } = await params;
+  if (!hasLocale(lang)) notFound();
+  const { pages } = getDict(lang);
+  const i = pages.findIndex((p) => p.slug === section);
   if (i < 0) notFound();
   const s = pages[i];
 
@@ -48,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
           <p className="max-w-prose text-lg text-foreground/80">{s.body}</p>
           {s.more && (
             <Link
-              href={s.more.href}
+              href={`/${lang}${s.more.href}`}
               className="mt-6 inline-block font-sans font-medium text-accent-ink underline-offset-4 hover:underline"
             >
               {s.more.label} →
@@ -56,7 +59,7 @@ export default async function Page({ params }: { params: Promise<{ section: stri
           )}
         </div>
       </article>
-      <JoinCta />
+      <JoinCta lang={lang} />
     </main>
   );
 }

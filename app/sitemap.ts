@@ -1,19 +1,27 @@
 import type { MetadataRoute } from "next";
-import { posts } from "./blog/posts";
-import { getMembers } from "./mesa/members";
+import { posts } from "./[lang]/blog/posts";
+import { getMembers } from "./[lang]/mesa/members";
+import { getDict, locales } from "./dictionary";
 import { SITE_URL } from "./seo";
-import { pages } from "./site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
+  const paths = [
     "",
-    ...pages.map((p) => `/${p.slug}`),
+    ...getDict("es").pages.map((p) => `/${p.slug}`),
     "/mesa",
     "/blog",
     "/links",
+    "/contacto",
     ...posts.map((p) => `/blog/${p.slug}`),
     ...getMembers().map((m) => `/mesa/${m.slug}`),
-  ].map(
-    (path) => ({ url: `${SITE_URL}${path}` }),
+  ];
+  // One entry per locale URL, each listing all its language alternates.
+  return paths.flatMap((path) =>
+    locales.map((l) => ({
+      url: `${SITE_URL}/${l}${path}`,
+      alternates: {
+        languages: Object.fromEntries(locales.map((x) => [x, `${SITE_URL}/${x}${path}`])),
+      },
+    })),
   );
 }

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { getDict, type Locale } from "../../dictionary";
 
 // One file per member in content/mesa/; the filename is the URL slug.
 // Frontmatter is flat `key: value` lines (interests comma-separated), the body is the bio.
@@ -57,4 +58,13 @@ export function getMember(slug: string): Member | undefined {
   return getMembers().find((m) => m.slug === slug);
 }
 
-export const study = (m: Member) => `${m.major} · ${m.semester} semestre`;
+// semester is stored as e.g. "3.er" / "2.º"; English gets "3rd", and roles come from dictionary.mesa.roles.
+const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 10 > 3 || Math.floor(n / 10) === 1 ? 0 : n % 10]}`;
+
+export const study = (m: Member, lang: Locale) => {
+  const t = getDict(lang).mesa;
+  const sem = lang === "en" ? ordinal(parseInt(m.semester)) : m.semester;
+  return `${m.major} · ${sem} ${t.semester}`;
+};
+
+export const roleOf = (m: Member, lang: Locale) => getDict(lang).mesa.roles[m.role] ?? m.role;

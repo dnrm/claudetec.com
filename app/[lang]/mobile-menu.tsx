@@ -28,7 +28,7 @@ function AsciiRow({ i }: { i: number }) {
 // Below md the nav links collapse into a menu; md+ renders them inline in page.tsx.
 // The panel stays mounted so closing can animate too; `inert` hides it from
 // focus and screen readers while closed.
-export default function MobileMenu({ links }: { links: Link[] }) {
+export default function MobileMenu({ links, open: openLabel, close }: { links: Link[]; open: string; close: string }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export default function MobileMenu({ links }: { links: Link[] }) {
         onClick={() => setOpen((o) => !o)}
         className="min-h-11 rounded-full px-4 font-sans text-sm font-medium"
       >
-        {open ? "Cerrar" : "Menú"}
+        {open ? close : openLabel}
       </button>
       <div
         id="mobile-menu"

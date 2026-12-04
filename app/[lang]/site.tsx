@@ -1,57 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getDict, type Locale } from "../dictionary";
+import LangSwitch from "./lang-switch";
 import MobileMenu from "./mobile-menu";
 import ScrambleText from "./scramble-text";
 import Spinner from "./spinner";
 
-// Unconfirmed copy (see PRODUCT.md): "Qué hacemos" activities and "todas las carreras".
-// Each entry gets its own page at /{slug} (app/[section]/page.tsx).
-export const pages: {
-  slug: string;
-  title: string;
-  body: string;
-  more?: { label: string; href: string };
-}[] = [
-  {
-    slug: "quienes-somos",
-    title: "Quiénes somos",
-    body: "Somos un grupo estudiantil independiente del Tec de Monterrey que explora y aprende IA con Claude.",
-  },
-  {
-    slug: "que-hacemos",
-    title: "Qué hacemos",
-    body: "Talleres, charlas y proyectos con Claude y herramientas de IA.",
-  },
-  {
-    slug: "eventos",
-    title: "Próximos eventos",
-    body: "Hackathon Claude: 3 de octubre. Horario, lugar y próximos eventos, primero en nuestro Instagram, @claude.tec.",
-    more: { label: "Ganadores del Hackathon Claude", href: "/blog/ganadores-hackathon-oct-24" },
-  },
-];
-
-const join = {
-  title: "Únete",
-  body: "Abierto a estudiantes de todas las carreras. Para unirte, escríbenos en Instagram: @claude.tec.",
+const navLinks = (lang: Locale) => {
+  const t = getDict(lang);
+  return [
+    ...t.pages.map((p) => ({ label: p.title, href: `/${lang}/${p.slug}` })),
+    { label: t.nav.mesa, href: `/${lang}/mesa` },
+    { label: t.nav.blog, href: `/${lang}/blog` },
+    { label: t.nav.contact, href: `/${lang}/contacto` },
+  ];
 };
 
-const navLinks = [
-  ...pages.map((s) => ({ label: s.title, href: `/${s.slug}` })),
-  { label: "Mesa directiva", href: "/mesa" },
-  { label: "Blog", href: "/blog" },
-];
-
 // Closing call to action on the home and section pages.
-export function JoinCta() {
+export function JoinCta({ lang }: { lang: Locale }) {
+  const t = getDict(lang);
   return (
     <section className="mt-16 rounded-2xl bg-foreground p-8 text-background md:mt-24 md:flex md:items-end md:justify-between md:gap-12 md:p-12">
       <div>
         <h2 className="flex items-end gap-3 text-3xl md:text-5xl">
-          <ScrambleText text={join.title} glyphClassName="text-accent" />
+          <ScrambleText text={t.joinCta.title} glyphClassName="text-accent" />
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative animated webp */}
           <img src="/clawd/bandera/clawd-bandera.webp" alt="" aria-hidden="true" width={48} height={44} loading="lazy" />
         </h2>
-        <p className="mt-4 max-w-prose text-lg text-background/80">{join.body}</p>
+        <p className="mt-4 max-w-prose text-lg text-background/80">{t.joinCta.body}</p>
       </div>
       <a
         href="https://www.instagram.com/claude.tec"
@@ -59,8 +35,8 @@ export function JoinCta() {
         rel="noopener noreferrer"
         className="group mt-8 inline-flex shrink-0 items-center gap-2 rounded-full bg-background px-5 py-3 font-sans font-medium text-foreground transition-colors hover:bg-accent md:mt-0"
       >
-        Escríbenos en Instagram
-        <span className="sr-only"> (se abre en otra pestaña)</span>
+        {t.joinCta.button}
+        <span className="sr-only">{t.newTab}</span>
       </a>
     </section>
   );
@@ -69,7 +45,9 @@ export function JoinCta() {
 function FooterLinks({
   title,
   links,
+  newTab,
 }: {
+  newTab: string;
   title: string;
   links: { label: string; href: string; external?: boolean }[];
 }) {
@@ -89,7 +67,7 @@ function FooterLinks({
             >
               {l.label}
               {l.external && (
-                <span className="sr-only"> (se abre en otra pestaña)</span>
+                <span className="sr-only">{newTab}</span>
               )}
             </a>
           </li>
@@ -99,11 +77,14 @@ function FooterLinks({
   );
 }
 
-export function Header() {
+export function Header({ lang }: { lang: Locale }) {
+  const t = getDict(lang);
+  const links = navLinks(lang);
+  const switchProps = { lang, label: t.switchLabel, text: t.switchTo };
   return (
     <header className="sticky top-0 z-10 border-b border-foreground/10 bg-background">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-2 font-sans text-[15px] font-medium md:py-3">
-        <Link href="/" aria-label="ClaudeTec">
+        <Link href={`/${lang}`} aria-label="ClaudeTec">
           {/* eslint-disable-next-line @next/next/no-img-element -- SVG logo, no optimization needed */}
           <img
             src="/brand/logo/claudetec/claudetec-fondo-claro.svg"
@@ -113,7 +94,7 @@ export function Header() {
           />
         </Link>
         <div className="hidden items-center gap-1 md:flex">
-          {navLinks.map((l) => (
+          {links.map((l) => (
             <a
               key={l.href}
               href={l.href}
@@ -128,20 +109,25 @@ export function Header() {
             rel="noopener noreferrer"
             className="ml-3 rounded-lg bg-foreground px-4 py-2.5 text-background transition-colors hover:bg-accent hover:text-foreground"
           >
-            Únete a la comunidad
+            {t.nav.join}
             <span className="sr-only">
-              {" "}
-              en Instagram (se abre en otra pestaña)
+              {t.nav.joinOn}
+              {t.newTab}
             </span>
           </a>
+          <LangSwitch {...switchProps} className="ml-1 rounded-lg px-3 py-2 hover:bg-foreground/5" />
         </div>
-        <MobileMenu links={navLinks} />
+        <div className="flex items-center md:hidden">
+          <LangSwitch {...switchProps} className="inline-flex min-h-11 items-center px-3" />
+          <MobileMenu links={links} open={t.menu.open} close={t.menu.close} />
+        </div>
       </nav>
     </header>
   );
 }
 
-export function Footer() {
+export function Footer({ lang }: { lang: Locale }) {
+  const t = getDict(lang);
   return (
     <footer className="mt-12 border-t border-foreground/15">
       {/* Same marching glyph rows as the mobile menu (ascii-march in globals.css), alternating direction. */}
@@ -178,8 +164,7 @@ export function Footer() {
             className="mt-5"
           />
           <p className="mt-5 text-sm text-foreground/70">
-            *Somos un grupo estudiantil independiente del Tec de Monterrey. No
-            estamos asociados a Anthropic.
+            {t.footer.note}
           </p>
           <p className="mt-2 text-sm text-foreground/70">
             © {new Date().getFullYear()} ClaudeTec
@@ -190,9 +175,10 @@ export function Footer() {
             <Spinner className="font-mono text-sm text-accent-ink" />
           </div>
         </div>
-        <FooterLinks title="Explora" links={navLinks} />
+        <FooterLinks title={t.footer.explore} links={navLinks(lang)} newTab={t.newTab} />
         <FooterLinks
-          title="Síguenos"
+          title={t.footer.follow}
+          newTab={t.newTab}
           links={[
             {
               label: "Instagram",
