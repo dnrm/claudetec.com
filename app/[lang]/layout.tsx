@@ -1,22 +1,10 @@
 import type { Metadata } from "next";
-import { Lora } from "next/font/google";
-import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import "../globals.css";
+import { cabinet, lora } from "../fonts";
 import { getDict, hasLocale, locales } from "../dictionary";
 import { alternates, openGraph, SITE_URL } from "../seo";
 import { Footer, Header } from "./site";
-
-const lora = Lora({
-  variable: "--font-lora",
-  subsets: ["latin"],
-});
-
-const cabinet = localFont({
-  variable: "--font-cabinet",
-  src: "../../public/brand/fonts/cabinet-grotesk/Fonts/WEB/fonts/CabinetGrotesk-Variable.woff2",
-  weight: "100 800",
-});
 
 export const dynamicParams = false;
 

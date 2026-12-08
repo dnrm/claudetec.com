@@ -4,7 +4,12 @@ import { defaultLocale, hasLocale, locales } from "./app/dictionary";
 // Paths without a locale prefix redirect to /{locale}/..., picked from Accept-Language.
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
+  if (locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) {
+    // Lets global-not-found (which gets no params) know the locale.
+    const h = new Headers(request.headers);
+    h.set("x-pathname", pathname);
+    return NextResponse.next({ request: { headers: h } });
+  }
 
   const preferred = (request.headers.get("accept-language") ?? "")
     .split(",")

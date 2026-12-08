@@ -28,6 +28,12 @@ const es = {
   ogAlt: "Integrantes de ClaudeTec en el Tec de Monterrey, campus Monterrey",
   newTab: " (se abre en otra pestaña)",
   menu: { open: "Menú", close: "Cerrar" },
+  notFound: {
+    title: "Página no encontrada",
+    body: "La página que buscas no existe o se movió.",
+    home: "Ir al inicio",
+    back: "Volver",
+  },
   // Unconfirmed copy (see PRODUCT.md): "Qué hacemos" activities and "todas las carreras".
   pages: [
     {
@@ -143,6 +149,12 @@ const en: Dict = {
   ogAlt: "ClaudeTec members at Tec de Monterrey, Monterrey campus",
   newTab: " (opens in a new tab)",
   menu: { open: "Menu", close: "Close" },
+  notFound: {
+    title: "Page not found",
+    body: "The page you're looking for doesn't exist or was moved.",
+    home: "Go home",
+    back: "Go back",
+  },
   pages: [
     {
       slug: "quienes-somos",
