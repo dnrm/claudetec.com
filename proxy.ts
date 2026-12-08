@@ -19,5 +19,5 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(request.nextUrl);
 }
 
-// Skip _next and anything with a file extension (robots.txt, sitemap.xml, images, icon.svg).
-export const config = { matcher: ["/((?!_next|.*\\..*).*)"] };
+// Skip _next, api and anything with a file extension (robots.txt, sitemap.xml, images, icon.svg).
+export const config = { matcher: ["/((?!_next|api|.*\\..*).*)"] };

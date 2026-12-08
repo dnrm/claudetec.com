@@ -39,7 +39,7 @@ export default function MobileMenu({ links, open: openLabel, close }: { links: L
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div>
       <button
         type="button"
         aria-expanded={open}

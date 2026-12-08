@@ -81,6 +81,8 @@ export function Header({ lang }: { lang: Locale }) {
   const t = getDict(lang);
   const links = navLinks(lang);
   const switchProps = { lang, label: t.switchLabel, text: t.switchTo };
+  // Spanish labels are longer: keep the full nav for xl screens and up, and use the menu button below that.
+  const [wide, narrow] = lang === "es" ? ["xl:flex", "xl:hidden"] : ["md:flex", "md:hidden"];
   return (
     <header className="sticky top-0 z-10 border-b border-foreground/10 bg-background">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-2 font-sans text-[15px] font-medium md:py-3">
@@ -93,12 +95,12 @@ export function Header({ lang }: { lang: Locale }) {
             height={21}
           />
         </Link>
-        <div className="hidden items-center gap-1 md:flex">
+        <div className={`hidden items-center gap-1 ${wide}`}>
           {links.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              className="rounded-lg px-3 py-2 hover:bg-foreground/5"
+              className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-foreground/5"
             >
               {l.label}
             </a>
@@ -107,7 +109,7 @@ export function Header({ lang }: { lang: Locale }) {
             href="https://www.instagram.com/claude.tec"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-3 rounded-lg bg-foreground px-4 py-2.5 text-background transition-colors hover:bg-accent hover:text-foreground"
+            className="ml-3 rounded-lg bg-foreground px-4 whitespace-nowrap py-2.5 text-background transition-colors hover:bg-accent hover:text-foreground"
           >
             {t.nav.join}
             <span className="sr-only">
@@ -117,7 +119,7 @@ export function Header({ lang }: { lang: Locale }) {
           </a>
           <LangSwitch {...switchProps} className="ml-1 rounded-lg px-3 py-2 hover:bg-foreground/5" />
         </div>
-        <div className="flex items-center md:hidden">
+        <div className={`flex items-center ${narrow}`}>
           <LangSwitch {...switchProps} className="inline-flex min-h-11 items-center px-3" />
           <MobileMenu links={links} open={t.menu.open} close={t.menu.close} />
         </div>
