@@ -30,3 +30,10 @@ create table if not exists contacts (
   notes text,
   created_at timestamptz not null default now()
 );
+
+-- Extra panel users added from the dashboard; PANEL_EMAILS stays as the bootstrap admin list.
+create table if not exists panel_users (
+  email text primary key,
+  added_by text not null,
+  created_at timestamptz not null default now()
+);

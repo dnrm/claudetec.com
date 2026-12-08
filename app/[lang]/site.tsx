@@ -100,7 +100,7 @@ export function Header({ lang }: { lang: Locale }) {
             <a
               key={l.href}
               href={l.href}
-              className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-foreground/5"
+              className="rounded-lg px-3 py-2 text-center whitespace-nowrap hover:bg-foreground/5"
             >
               {l.label}
             </a>
@@ -109,7 +109,7 @@ export function Header({ lang }: { lang: Locale }) {
             href="https://www.instagram.com/claude.tec"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-3 rounded-lg bg-foreground px-4 whitespace-nowrap py-2.5 text-background transition-colors hover:bg-accent hover:text-foreground"
+            className="ml-3 rounded-lg bg-foreground px-4 text-center whitespace-nowrap py-2.5 text-background transition-colors hover:bg-accent hover:text-foreground"
           >
             {t.nav.join}
             <span className="sr-only">

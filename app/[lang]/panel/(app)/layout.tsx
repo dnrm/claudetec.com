@@ -16,6 +16,7 @@ export default async function Layout({ children, params }: LayoutProps<"/[lang]/
     { href: "blog", label: "Blog" },
     { href: "contactos", label: "Contactos" },
     { href: "newsletter", label: "Newsletter" },
+    { href: "equipo", label: "Equipo" },
   ];
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-6 pt-8 pb-24">
