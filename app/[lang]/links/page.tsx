@@ -43,8 +43,8 @@ function LinkCard({ card, i, newTab }: { card: Card; i: number; newTab: string }
               </span>
             </div>
           ))}
-          <span className={`absolute inset-0 grid place-items-center p-4 text-center text-background ${card.cover ? "font-sans text-xl leading-snug [text-shadow:0_0_12px_var(--color-foreground)]" : "text-5xl"}`}>
-            {card.cover ?? String(i + 1).padStart(2, "0")}
+          <span className={`absolute inset-0 grid place-items-center p-4 text-center text-background ${card.cover ? "font-sans text-xl leading-snug" : "text-5xl"}`}>
+            {card.cover ? <span className="rounded-xl bg-foreground px-4 py-3">{card.cover}</span> : String(i + 1).padStart(2, "0")}
           </span>
         </div>
       )}
