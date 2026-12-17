@@ -38,15 +38,19 @@ export const getSections = (lang: Locale): Section[] => {
   const post = t.blog.posts["ganadores-hackathon-oct-24"];
   return [
     {
-      title: t.links.meet,
-      clawd: "confeti",
-      video: "0vZ_UVLhSQQ",
+      title: "Convocatoria",
       cards: [
         {
           title: "Convocatoria Director de TI & Director de Sostenibilidad",
           href: "https://tally.so/r/Z9VPEa",
         },
       ],
+    },
+    {
+      title: t.links.meet,
+      clawd: "confeti",
+      video: "0vZ_UVLhSQQ",
+      cards: [],
     },
     {
       title: t.links.workshops,
