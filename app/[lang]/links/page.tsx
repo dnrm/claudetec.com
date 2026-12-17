@@ -29,7 +29,7 @@ function LinkCard({ card, i, newTab }: { card: Card; i: number; newTab: string }
   return (
     <Tag
       {...(card.href && { href: card.href, ...external(card.href) })}
-      className={`group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-card sm:w-[46%] ${card.href ? "transition-transform hover:-translate-y-1" : ""}`}
+      className={`group flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-card ${card.cover ? "w-full" : "w-[82%] sm:w-[46%]"} ${card.href ? "transition-transform hover:-translate-y-1" : ""}`}
     >
       {card.image ? (
         <Image src={card.image} alt="" width={800} height={533} sizes="(min-width: 640px) 220px, 80vw" className="aspect-[3/2] w-full object-cover" />
