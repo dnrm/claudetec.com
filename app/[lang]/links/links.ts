@@ -11,6 +11,7 @@ export type Card = {
   eyebrow?: string;
   description?: string;
   image?: string;
+  cover?: string; // text on the ASCII cover instead of the card number; hides the title below
 };
 
 export const socials = [
@@ -43,6 +44,7 @@ export const getSections = (lang: Locale): Section[] => {
         {
           title: "Convocatoria Director de TI & Director de Sostenibilidad",
           href: "https://tally.so/r/Z9VPEa",
+          cover: "Convocatoria Director de TI & Director de Sostenibilidad",
         },
       ],
     },

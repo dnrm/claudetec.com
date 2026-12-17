@@ -43,8 +43,8 @@ function LinkCard({ card, i, newTab }: { card: Card; i: number; newTab: string }
               </span>
             </div>
           ))}
-          <span className="absolute inset-0 grid place-items-center text-5xl text-background">
-            {String(i + 1).padStart(2, "0")}
+          <span className={`absolute inset-0 grid place-items-center p-4 text-center text-background ${card.cover ? "font-sans text-xl leading-snug [text-shadow:0_0_12px_var(--color-foreground)]" : "text-5xl"}`}>
+            {card.cover ?? String(i + 1).padStart(2, "0")}
           </span>
         </div>
       )}
@@ -52,7 +52,7 @@ function LinkCard({ card, i, newTab }: { card: Card; i: number; newTab: string }
         {card.eyebrow && (
           <p className="font-mono text-xs tracking-wide text-accent-ink uppercase">{card.eyebrow}</p>
         )}
-        <h3 className="mt-1 text-xl leading-snug">{card.title}</h3>
+        <h3 className={`mt-1 text-xl leading-snug ${card.cover ? "sr-only" : ""}`}>{card.title}</h3>
         {card.description && <p className="mt-2 text-sm text-foreground/75">{card.description}</p>}
         {card.href && (
           <p className="mt-auto pt-4 font-mono text-sm text-accent-ink">
